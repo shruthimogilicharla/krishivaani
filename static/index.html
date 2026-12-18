@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KrishiVaani · Voice-first crop advisor</title>
+  <meta name="description" content="AI crop recommendation that farmers can use by voice in Hindi, Telugu, Bengali or English.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#1f5130">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div id="langGate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-box">
+      <div class="gate-logo" aria-hidden="true">🌱</div>
+      <h1 id="gateTitle">KrishiVaani · कृषिवाणी</h1>
+      <p class="gate-q">🔊 Choose your language · अपनी भाषा चुनें · మీ భాష ఎంచుకోండి · আপনার ভাষা বাছুন</p>
+      <div class="gate-langs" id="gateLangs"></div>
+    </div>
+  </div>
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🌱</div>
+      <div>
+        <h1 data-t="title">KrishiVaani</h1>
+        <p class="tagline" data-t="tagline"></p>
+      </div>
+    </div>
+    <nav class="langs" id="langs" aria-label="Language"></nav>
+  </header>
+
+  <main>
+    <section class="talk">
+      <button id="talkBtn" class="talk-btn" aria-describedby="talkHint">
+        <span class="mic" aria-hidden="true">🎤</span>
+        <span data-t="talk"></span>
+      </button>
+      <p id="talkHint" class="hint"><span data-t="talk_hint"></span> · <span data-t="or_tap"></span></p>
+      <div id="bubble" class="bubble" role="status" aria-live="polite" hidden>
+        <span id="bubbleIcon" class="bubble-icon">🔊</span>
+        <span id="bubbleText"></span>
+      </div>
+    </section>
+
+    <form id="form" autocomplete="off">
+      <section class="step" id="step-state">
+        <h2><span class="num">1</span><span data-t="step_state"></span></h2>
+        <div class="row">
+          <select id="state" class="big-select" aria-label="State"></select>
+          <button type="button" id="gpsBtn" class="side-btn">📍 <span data-t="gps"></span></button>
+        </div>
+        <p id="gpsNote" class="hint" hidden></p>
+      </section>
+
+      <section class="step" id="step-season">
+        <h2><span class="num">2</span><span data-t="step_season"></span></h2>
+        <div class="cards three" id="seasonCards"></div>
+      </section>
+
+      <section class="step" id="step-soil">
+        <h2><span class="num">3</span><span data-t="step_soil"></span></h2>
+        <label class="photo-btn" for="soilPhoto">📷 <span data-t="photo"></span>
+          <input type="file" id="soilPhoto" accept="image/*" capture="environment" hidden>
+        </label>
+        <div id="photoResult" class="photo-result" hidden>
+          <img id="photoPreview" alt="">
+          <span id="photoText"></span>
+        </div>
+        <div class="cards soils" id="soilCards"></div>
+      </section>
+
+      <section class="step" id="step-water">
+        <h2><span class="num">4</span><span data-t="step_water"></span></h2>
+        <div class="cards two" id="waterCards"></div>
+      </section>
+
+      <details class="shc" id="shc">
+        <summary>🧾 <span data-t="card_toggle"></span></summary>
+        <p class="hint" data-t="card_help"></p>
+        <div class="grid-inputs">
+          <label>N <small>kg/ha</small><input type="number" inputmode="decimal" name="N" min="0" max="200" step="any"></label>
+          <label>P <small>kg/ha</small><input type="number" inputmode="decimal" name="P" min="0" max="200" step="any"></label>
+          <label>K <small>kg/ha</small><input type="number" inputmode="decimal" name="K" min="0" max="250" step="any"></label>
+          <label>pH<input type="number" inputmode="decimal" name="ph" min="3" max="10" step="any"></label>
+          <label>🌡️ °C<input type="number" inputmode="decimal" name="temperature" min="-5" max="50" step="any"></label>
+          <label>💧 %<input type="number" inputmode="decimal" name="humidity" min="0" max="100" step="any"></label>
+          <label>🌧️ mm<input type="number" inputmode="decimal" name="rainfall" min="0" max="500" step="any"></label>
+        </div>
+      </details>
+
+      <p id="formError" class="form-error" role="alert" hidden></p>
+      <button type="submit" id="goBtn" class="go-btn">🌾 <span data-t="go"></span></button>
+    </form>
+
+    <section id="results" class="results" hidden aria-live="polite">
+      <div class="results-head">
+        <h2 data-t="results_title"></h2>
+        <div class="results-actions">
+          <button id="listenBtn" class="pill">🔊 <span data-t="listen"></span></button>
+          <button id="shareBtn" class="pill share">📲 <span data-t="share"></span></button>
+          <button id="againBtn" class="pill ghost">↺ <span data-t="again"></span></button>
+        </div>
+      </div>
+      <p id="modeNote" class="hint"></p>
+      <div id="resultCards" class="result-cards"></div>
+      <p id="mspNote" class="fine"></p>
+    </section>
+
+    <section id="plan" class="plan" hidden aria-live="polite">
+      <div class="plan-head">
+        <h2 id="planTitle"></h2>
+        <button id="planListen" class="pill">🔊 <span data-t="listen"></span></button>
+      </div>
+      <label class="sow">📅 <span data-t="sow_date"></span>
+        <input type="date" id="sowDate">
+      </label>
+      <div class="pcard" id="varietyCard"></div>
+      <h3 class="ph">🗓️ <span data-t="stages_title"></span></h3>
+      <ol class="timeline" id="timeline"></ol>
+      <h3 class="ph">🐛 <span data-t="pests_title"></span></h3>
+      <div id="pestCards" class="pest-cards"></div>
+      <div class="pcard harvest" id="harvestCard"></div>
+      <details class="pcard safety">
+        <summary>🧤 <span data-t="safety_title"></span></summary>
+        <ul id="safetyList"></ul>
+      </details>
+      <a class="kcc" id="kccLink" href="tel:18001801551">📞 <span data-t="kcc"></span>: <b>1800-180-1551</b></a>
+      <h3 class="ph">👨‍🌾 <span data-t="fr_title"></span></h3>
+      <div id="farmerResults" class="pcard"></div>
+      <details class="pcard" id="reportBox">
+        <summary>✍️ <span data-t="share_result"></span></summary>
+        <form id="reportForm" class="report-form" autocomplete="off">
+          <label><span data-t="f_variety"></span><input name="variety" list="varietyList" maxlength="60" required></label>
+          <datalist id="varietyList"></datalist>
+          <label><span data-t="f_pesticide"></span><input name="pesticide" maxlength="60"></label>
+          <label><span data-t="f_yield"></span><input name="yield_q_acre" type="number" min="0" max="80" step="0.1" required></label>
+          <div class="rating" id="ratingBox"><span data-t="f_rating"></span><div class="faces"></div></div>
+          <button type="submit" class="go-btn small">📤 <span data-t="f_submit"></span></button>
+          <p id="reportMsg" class="hint" hidden></p>
+        </form>
+      </details>
+    </section>
+  </main>
+
+  <footer class="foot">
+    KrishiVaani · Team Challengers · Doomsnight ML Sprint 2026 ·
+    <a href="/docs" target="_blank" rel="noopener">API</a>
+  </footer>
+
+  <script src="/static/i18n.js"></script>
+  <script src="/static/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
